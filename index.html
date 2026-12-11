@@ -305,6 +305,7 @@
       <option value="A1">A1</option>
       <option value="A2">A2</option>
       <option value="B1">B1</option>
+      <option value="All">All</option>
     </select>
   </label>
   <label>Ansicht
@@ -486,6 +487,15 @@ function switchLevel(level) {
 }
 
 function loadJSON(level) {
+  if (level === 'All') {
+    const all = { sections: [] };
+    ['A1', 'A2', 'B1'].forEach(lvl => {
+      DATA[lvl].sections.forEach(sec => {
+        all.sections.push({ section: `${lvl}: ${sec.section}`, words: sec.words });
+      });
+    });
+    return Promise.resolve(all);
+  }
   return Promise.resolve(DATA[level]);
 }
 
@@ -497,7 +507,7 @@ async function renderLevel(level) {
     `${level} · ${data.sections.length} Lektionen · ${data.sections.reduce((n,s)=>n+s.words.length,0)} Wörter`;
   document.getElementById('selectLevel').value = level;
   if (level === 'A1') renderA1(data);
-  else renderSections(data, level);
+  else renderSections(data, level === 'All' ? 'all' : level);
   // show first panel
   const firstOpt = document.getElementById('selectTab').value;
   if (firstOpt) showPanel(firstOpt);
